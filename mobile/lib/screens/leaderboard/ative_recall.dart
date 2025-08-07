@@ -3,19 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:http/http.dart' as http;
 import 'package:mobile/core/api_constants.dart';
+import 'package:mobile/screens/leaderboard/word_list.dart';
 import 'package:mobile/screens/vocabulary/flashcard_page.dart';
 
 class WordChartScreen extends StatefulWidget {
   final String token;
   const WordChartScreen({super.key, required this.token});
-
   @override
   State<WordChartScreen> createState() => _WordChartScreenState();
 }
 
 class _WordChartScreenState extends State<WordChartScreen> {
   late Future<Map<String, int>> _wordStateFuture;
-
   @override
   void initState() {
     super.initState();
@@ -53,7 +52,6 @@ class _WordChartScreenState extends State<WordChartScreen> {
       Colors.amber.shade400,
       Colors.lightBlue.shade400,
     ];
-
     double maxYValue =
         (stateCounts.values.isEmpty
                 ? 1
@@ -61,7 +59,6 @@ class _WordChartScreenState extends State<WordChartScreen> {
             .toDouble();
     if (maxYValue == 0) maxYValue = 1;
     maxYValue += 2;
-
     return BarChart(
       BarChartData(
         maxY: maxYValue,
@@ -160,6 +157,20 @@ class _WordChartScreenState extends State<WordChartScreen> {
         centerTitle: true,
         backgroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.black54),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.menu_book),
+            tooltip: 'Xem danh sách từ',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WordListScreen(token: widget.token),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<Map<String, int>>(
         future: _wordStateFuture,
@@ -216,7 +227,6 @@ class _WordChartScreenState extends State<WordChartScreen> {
           final counts = snapshot.data!;
           final wordsToReview =
               (counts['Đã nhớ'] ?? 0) + (counts['Đã học'] ?? 0);
-
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -236,11 +246,19 @@ class _WordChartScreenState extends State<WordChartScreen> {
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    final result = await Navigator.push(
                       context,
                       MaterialPageRoute(builder: (context) => FlashcardPage()),
                     );
+                    if (result == true) {
+                      setState(() {
+                        _wordStateFuture = fetchAndCountWordStates(
+                          widget.token,
+                        );
+                      });
+                    }
+                    ;
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color.fromARGB(255, 76, 175, 80),

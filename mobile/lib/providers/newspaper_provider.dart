@@ -19,3 +19,5 @@ final newsListProvider = FutureProvider<List<NewsArticle>>((ref) async {
   final repository = ref.watch(newsRepositoryProvider);
   return repository.fetchAllNews();
 });
+
+

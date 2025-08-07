@@ -9,7 +9,8 @@ import { CategoryCourse } from 'src/category_course/entities/category_course.ent
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto';
 require('dotenv').config()
 const dayjs = require("dayjs")
-const stripe = require('stripe')('sk_test_51PxVYpBpaG5M20JqFZ3ejIPwqz5ghKCuVJ3mm2XsC0mtg97l2LzsQPkrHUmHAZ3KTfUTCeJapgLmRWy1tyBYhHES00qv9UQAlz');
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+
 
 @Injectable()
 export class CheckoutService {

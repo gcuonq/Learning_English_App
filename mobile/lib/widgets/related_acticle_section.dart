@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/data/models/newspaper_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/newspaper_provider.dart';
+import '../../data/models/newspaper_model.dart';
+import 'package:intl/intl.dart';
 
-class RelatedArticlesSection extends StatelessWidget {
+class RelatedArticlesSection extends ConsumerWidget {
   final NewsArticle article;
 
   const RelatedArticlesSection({Key? key, required this.article})
     : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final newsAsync = ref.watch(newsListProvider);
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -16,7 +21,36 @@ class RelatedArticlesSection extends StatelessWidget {
         children: [
           const RelatedArticlesTitle(),
           const SizedBox(height: 16),
-          ...List.generate(3, (_) => RelatedArticleItem(article: article)),
+          newsAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Center(child: Text('Lỗi: $error')),
+            data: (articles) {
+              // Filter articles by the same category, exclude the current article
+              final relatedArticles =
+                  articles
+                      .where(
+                        (a) =>
+                            a.category == article.category &&
+                            a.id != article.id,
+                      )
+                      .take(3)
+                      .toList();
+
+              if (relatedArticles.isEmpty) {
+                return const Center(child: Text('Không có bài báo liên quan.'));
+              }
+
+              return Column(
+                children:
+                    relatedArticles
+                        .map(
+                          (relatedArticle) =>
+                              RelatedArticleItem(article: relatedArticle),
+                        )
+                        .toList(),
+              );
+            },
+          ),
         ],
       ),
     );
@@ -51,7 +85,7 @@ class RelatedArticleItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RelatedArticleImage(imageUrl: article.img),
+          RelatedArticleImage(imageUrl: article.img, time: article.createdAt),
           const SizedBox(width: 12),
           Expanded(
             child: RelatedArticleInfo(
@@ -67,12 +101,22 @@ class RelatedArticleItem extends StatelessWidget {
 
 class RelatedArticleImage extends StatelessWidget {
   final String imageUrl;
+  final DateTime time;
 
-  const RelatedArticleImage({Key? key, required this.imageUrl})
-    : super(key: key);
+  const RelatedArticleImage({
+    Key? key,
+    required this.imageUrl,
+    required this.time,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Calculate time difference for display
+    final now = DateTime.now();
+    final difference = now.difference(time);
+    final hoursAgo = difference.inHours;
+    final timeText = hoursAgo > 0 ? '$hoursAgo giờ trước' : 'Vừa xong';
+
     return Stack(
       children: [
         Container(
@@ -104,10 +148,10 @@ class RelatedArticleImage extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           bottom: 6,
           left: 6,
-          child: TimeStampBadge(timeText: '22 giờ trước'),
+          child: TimeStampBadge(timeText: timeText),
         ),
       ],
     );

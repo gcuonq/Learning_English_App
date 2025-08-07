@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/screens/login_signup/login_screen.dart';
@@ -8,11 +7,12 @@ import 'screens/main_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarIconBrightness: Brightness.dark),
   );
+
   Stripe.publishableKey =
       'pk_test_51PxVYpBpaG5M20JqaEKs61B2tyiN26PKsoA93cNOX1ujUxNgnkygGACHpuNiKJFC3N4uXJDb9DNnkyi0C7aHGY5200dD34FrRs';
   runApp(const ProviderScope(child: MyApp()));
@@ -25,8 +25,7 @@ class MyApp extends StatelessWidget {
     final prefs = await SharedPreferences.getInstance();
     final seenOnboarding = prefs.getBool('seenOnboarding') ?? false;
     final token = prefs.getString('token');
-
-    if (!seenOnboarding) {
+    if (seenOnboarding) {
       return const OnboardingScreen();
     } else {
       if (token != null && token.isNotEmpty) {

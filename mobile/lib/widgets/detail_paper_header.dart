@@ -2,16 +2,22 @@ import 'package:flutter/material.dart';
 
 class DetailPaperHeader extends StatelessWidget {
   final bool isFavorited;
+  final bool isTranslated;
   final VoidCallback onFavoritePressed;
+  final VoidCallback onTranslatePressed;
   final VoidCallback onEditPressed;
   final VoidCallback onBackPressed;
+  final bool hasTranslation;
 
   const DetailPaperHeader({
     Key? key,
     required this.isFavorited,
+    required this.isTranslated,
     required this.onFavoritePressed,
+    required this.onTranslatePressed,
     required this.onEditPressed,
     required this.onBackPressed,
+    required this.hasTranslation,
   }) : super(key: key);
 
   @override
@@ -27,6 +33,16 @@ class DetailPaperHeader extends StatelessWidget {
           ),
           Row(
             children: [
+              if (hasTranslation)
+                GestureDetector(
+                  onTap: onTranslatePressed,
+                  child: Icon(
+                    isTranslated ? Icons.language : Icons.translate,
+                    size: 24,
+                    color: Colors.blue,
+                  ),
+                ),
+              if (hasTranslation) const SizedBox(width: 16),
               GestureDetector(
                 onTap: onFavoritePressed,
                 child: Icon(

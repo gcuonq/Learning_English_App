@@ -15,10 +15,17 @@ class DetailPaper extends StatefulWidget {
 
 class _DetailPaperState extends State<DetailPaper> {
   bool isFavorited = false;
+  bool isTranslated = false; // Add translation state
 
   void toggleFavorite() {
     setState(() {
       isFavorited = !isFavorited;
+    });
+  }
+
+  void toggleTranslation() {
+    setState(() {
+      isTranslated = !isTranslated;
     });
   }
 
@@ -33,9 +40,12 @@ class _DetailPaperState extends State<DetailPaper> {
           children: [
             DetailPaperHeader(
               isFavorited: isFavorited,
+              isTranslated: isTranslated,
               onFavoritePressed: toggleFavorite,
+              onTranslatePressed: toggleTranslation,
               onEditPressed: onEditPressed,
               onBackPressed: () => Navigator.pop(context),
+              hasTranslation: widget.article.translation.isNotEmpty,
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -43,7 +53,7 @@ class _DetailPaperState extends State<DetailPaper> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ArticleMainImage(imageUrl: widget.article.img),
-                    ArticleContent(article: widget.article),
+                    ArticleContent(article: widget.article, isTranslated: isTranslated),
                     RelatedArticlesSection(article: widget.article),
                   ],
                 ),

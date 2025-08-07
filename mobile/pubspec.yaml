@@ -44,12 +44,17 @@ flutter:
     - lib/assets/animations/onboarding1.json
     - lib/assets/animations/onboarding2.json
     - lib/assets/animations/book.json
+    - assets/sounds/correct.mp3
+    - assets/sounds/fail.mp3
+    - assets/sounds/done.mp3
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "lib/assets/images/vjp.png"
+
 flutter_native_splash:
   color: "#ffffff"
   image: lib/assets/images/vjp.png
   android: true
   ios: true
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: "lib/assets/images/vjp.png"
+  web: false

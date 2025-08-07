@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class NewsArticle {
   final int id;
   final String title;
@@ -9,7 +11,7 @@ class NewsArticle {
   final String img;
   final String audio;
   final String author;
-  final String? translation;
+  final String translation;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -24,44 +26,26 @@ class NewsArticle {
     required this.img,
     required this.audio,
     required this.author,
-    this.translation,
+    required this.translation,
     required this.createdAt,
     required this.updatedAt,
   });
 
   factory NewsArticle.fromJson(Map<String, dynamic> json) {
     return NewsArticle(
-      id: json['id'],
-      title: json['title'],
-      description: json['description'],
-      category: json['category'],
-      costType: json['cost_type'],
-      cost: json['cost'],
-      content: json['content'],
-      img: json['img'],
-      audio: json['audio'],
-      author: json['author'],
-      translation: json['translation'],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      id: json['id'] as int,
+      title: json['title'] as String,
+      description: json['description'] as String,
+      category: json['category'] as String,
+      costType: json['cost_type'] as String,
+      cost: json['cost'] as int,
+      content: json['content'] as String? ?? '',
+      img: json['img'] as String,
+      audio: json['audio'] as String,
+      author: json['author'] as String,
+      translation: json['translation'] as String? ?? '',
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'title': title,
-      'description': description,
-      'category': category,
-      'cost_type': costType,
-      'cost': cost,
-      'content': content,
-      'img': img,
-      'audio': audio,
-      'author': author,
-      'translation': translation,
-      'created_at': createdAt.toIso8601String(),
-      'updated_at': updatedAt.toIso8601String(),
-    };
   }
 }

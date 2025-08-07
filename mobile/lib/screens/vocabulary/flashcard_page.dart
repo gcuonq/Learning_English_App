@@ -12,6 +12,7 @@ import "../../data/models/step_model.dart";
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'package:audioplayers/audioplayers.dart';
 
 bool isCorrect = false;
 
@@ -28,7 +29,7 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage>
     with AutomaticKeepAliveClientMixin {
   final PageController pageController = PageController();
   final FlutterTts _flutterTts = FlutterTts();
-
+  final AudioPlayer _audioPlayer = AudioPlayer();
   int crtPage = 0;
   bool _isInitialized = false;
   bool _isProcessing = false;
@@ -40,6 +41,28 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage>
   void initState() {
     super.initState();
     _initializeTts();
+    _initializeAudioPlayer();
+  }
+
+  Future<void> _initializeAudioPlayer() async {
+    try {
+      await _audioPlayer.setSource(AssetSource('sounds/correct.mp3'));
+      await _audioPlayer.setSource(AssetSource('sounds/fail.mp3'));
+    } catch (e) {
+      print('Sound initialization error in FlashcardPage: $e');
+    }
+  }
+
+  Future<void> playSoundEffect(String sound) async {
+    try {
+      await _flutterTts.stop();
+      await _audioPlayer.stop();
+      await _audioPlayer.play(AssetSource('sounds/$sound.mp3'));
+    } catch (e) {
+      print(
+        'Sound effect error in FlashcardPage: Unable to load asset: "lib/assets/sounds/$sound.mp3". Error: $e',
+      );
+    }
   }
 
   Future<void> _initializeTts() async {
@@ -198,6 +221,7 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage>
         }
 
         final progress = (crtPage + 1) / steps.length;
+        final currentStep = steps[crtPage]; // Get the current step
 
         return Scaffold(
           backgroundColor: const Color(0xFFF5F5F5),
@@ -293,18 +317,22 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage>
                                   ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      TextButton(
-                        onPressed: () {},
-                        child: Text(
-                          'Mình đã thuộc từ này',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 14,
-                            decoration: TextDecoration.underline,
+                      if (currentStep.phaseType != PhaseType.flashcard) ...[
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: () {
+                            _handleConfirmPressed();
+                          },
+                          child: Text(
+                            'Mình không biết từ này',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 14,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -352,18 +380,27 @@ class _FlashcardPageState extends ConsumerState<FlashcardPage>
         typed.toString().toLowerCase() == currentStep.word.word.toLowerCase();
 
     if (currentStep.phaseType != PhaseType.flashcard) {
+      await playSoundEffect(isCorrect ? 'correct' : 'fail');
       showFlashcardPopup(context, currentStep.word, isCorrect, () async {
         if (isLast && isCorrect) {
+          await playSoundEffect('done');
           await _markAllWordsAsLearned();
           await _markTopicAsDone();
           final articles =
-              ref.read(wordsByTopicProvider(widget.topicId ?? 0)).value ?? [];
-          Navigator.pushReplacement(
+              (widget.topicId == null
+                      ? ref.read(allLearnedWordsProvider)
+                      : ref.read(wordsByTopicProvider(widget.topicId!)))
+                  .value ??
+              [];
+          final result = await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CompletionPage(wordsAdded: articles.length),
+              builder: (_) => CompletionPage(wordsAdded: articles.length),
             ),
           );
+          if (result == true) {
+            Navigator.pop(context, true);
+          }
         } else if (isLast) {
           goToNextCard();
         } else if (!isCorrect) {

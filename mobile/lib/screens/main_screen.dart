@@ -59,6 +59,7 @@ class _MainScreenState extends State<MainScreen>
     }
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
       body: _pages![_currentIndex],
       floatingActionButton: Container(

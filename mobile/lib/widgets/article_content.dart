@@ -1,21 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/data/models/newspaper_model.dart';
 import 'package:selectable/selectable.dart';
 import 'package:intl/intl.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
+import 'package:mobile/data/models/newspaper_model.dart';
 
 class ArticleContent extends StatelessWidget {
   final NewsArticle article;
+  final bool isTranslated;
 
-  const ArticleContent({Key? key, required this.article}) : super(key: key);
+  const ArticleContent({
+    Key? key,
+    required this.article,
+    required this.isTranslated,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final formattedDate = DateFormat(
       'EEEE, dd/MM/yyyy',
     ).format(article.createdAt);
+
+    final String displayedContent =
+        isTranslated && article.translation.isNotEmpty
+            ? article.translation
+            : article.content;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -25,8 +35,12 @@ class ArticleContent extends StatelessWidget {
           ArticleTitle(title: article.title),
           const SizedBox(height: 12),
           ArticleMetadata(date: formattedDate, author: article.author),
-          const SizedBox(height: 20),
-          SelectableArticleText(content: article.content),
+          const SizedBox(height: 16),
+          SelectableArticleText(
+            content: displayedContent,
+            isTranslated:
+                isTranslated, // Pass isTranslated to SelectableArticleText
+          ),
         ],
       ),
     );
@@ -35,7 +49,6 @@ class ArticleContent extends StatelessWidget {
 
 class ArticleTitle extends StatelessWidget {
   final String title;
-
   const ArticleTitle({Key? key, required this.title}) : super(key: key);
 
   @override
@@ -55,7 +68,6 @@ class ArticleTitle extends StatelessWidget {
 class ArticleMetadata extends StatelessWidget {
   final String date;
   final String author;
-
   const ArticleMetadata({Key? key, required this.date, required this.author})
     : super(key: key);
 
@@ -99,16 +111,19 @@ class ArticleMetadata extends StatelessWidget {
 
 class SelectableArticleText extends StatelessWidget {
   final String content;
+  final bool isTranslated;
 
-  const SelectableArticleText({Key? key, required this.content})
-    : super(key: key);
+  const SelectableArticleText({
+    Key? key,
+    required this.content,
+    required this.isTranslated,
+  }) : super(key: key);
 
   Future<void> getTranslation(BuildContext context, String word) async {
     final uri = Uri.parse(
       'https://api.dictionaryapi.dev/api/v2/entries/en/$word',
     );
     final scaffold = ScaffoldMessenger.of(context);
-
     try {
       final response = await http.get(uri);
       if (response.statusCode == 200) {
@@ -267,6 +282,10 @@ class SelectableArticleText extends StatelessWidget {
                   ),
                 ),
           );
+        } else {
+          scaffold.showSnackBar(
+            const SnackBar(content: Text("Không tìm thấy nghĩa từ")),
+          );
         }
       } else {
         scaffold.showSnackBar(
@@ -292,20 +311,28 @@ class SelectableArticleText extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Selectable(
-              popupMenuItems: [
-                SelectableMenuItem(
-                  title: 'Dịch',
-                  isEnabled: (controller) => controller!.isTextSelected,
-                  handler: (controller) {
-                    final selectedText = controller!.getSelection()!.text!;
-                    getTranslation(context, selectedText.trim().toLowerCase());
-                    return true;
-                  },
-                ),
-              ],
-              selectWordOnDoubleTap: true,
+              popupMenuItems:
+                  isTranslated
+                      ? []
+                      : [
+                        SelectableMenuItem(
+                          title: 'Dịch',
+                          isEnabled: (controller) => controller!.isTextSelected,
+                          handler: (controller) {
+                            final selectedText =
+                                controller!.getSelection()!.text!;
+                            getTranslation(
+                              context,
+                              selectedText.trim().toLowerCase(),
+                            );
+                            return true;
+                          },
+                        ),
+                      ],
+              selectWordOnDoubleTap: !isTranslated,
               child: Text(
                 content,
+                textAlign: TextAlign.justify,
                 style: const TextStyle(
                   fontSize: 16,
                   color: Colors.black87,

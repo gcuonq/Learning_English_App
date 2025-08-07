@@ -16,7 +16,7 @@ class OnboardingPage {
 
 final onboardingPages = [
   OnboardingPage(
-    title: "Chào mừng ku!",
+    title: "Chào mừng bạn tới với Goo!",
     description: "Cùng nhau khám phá chân trời mới !",
     lottieAsset: "lib/assets/animations/onboarding1.json",
   ),
